@@ -1,0 +1,85 @@
+<script module lang="ts">
+    import { edit } from '@/routes/profile';
+
+    export const layout = {
+        breadcrumbs: [
+            {
+                title: 'Pengaturan profil',
+                href: edit(),
+            },
+        ],
+    };
+</script>
+
+<script lang="ts">
+    import { Form, page } from '@inertiajs/svelte';
+    import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+    import AppHead from '@/components/AppHead.svelte';
+    import DeleteUser from '@/components/DeleteUser.svelte';
+    import Heading from '@/components/Heading.svelte';
+    import InputError from '@/components/InputError.svelte';
+    import { Button } from '@/components/ui/button';
+    import { Input } from '@/components/ui/input';
+    import { Label } from '@/components/ui/label';
+
+    const user = $derived(page.props.auth.user);
+</script>
+
+<AppHead title="Pengaturan profil" />
+
+<h1 class="sr-only">Pengaturan profil</h1>
+
+<div class="flex flex-col space-y-6">
+    <Heading
+        variant="small"
+        title="Profil"
+        description="Perbarui nama dan alamat email Anda"
+    />
+
+    <Form
+        {...ProfileController.update.form()}
+        class="space-y-6"
+        options={{ preserveScroll: true }}
+    >
+        {#snippet children({ errors, processing })}
+            <div class="grid gap-2">
+                <Label for="name">Nama</Label>
+                <Input
+                    id="name"
+                    name="name"
+                    class="mt-1 block w-full"
+                    value={user.name}
+                    required
+                    autocomplete="name"
+                    placeholder="Nama lengkap"
+                />
+                <InputError class="mt-2" message={errors.name} />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="email">Alamat email</Label>
+                <Input
+                    id="email"
+                    type="email"
+                    name="email"
+                    class="mt-1 block w-full"
+                    value={user.email}
+                    required
+                    autocomplete="username"
+                    placeholder="Alamat email"
+                />
+                <InputError class="mt-2" message={errors.email} />
+            </div>
+
+            <div class="flex items-center gap-4">
+                <Button
+                    type="submit"
+                    disabled={processing}
+                    data-test="update-profile-button">Simpan</Button
+                >
+            </div>
+        {/snippet}
+    </Form>
+</div>
+
+<DeleteUser />
